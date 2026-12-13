@@ -1,5 +1,7 @@
 # agent-diff-audit
 
+![tests](https://github.com/coldstartkits/agent-diff-audit/actions/workflows/tests.yml/badge.svg)
+
 An agent hands you a diff that makes the suite green. Before you merge it, check that it did not get there by turning the failing test off.
 
 For anyone reviewing code they did not type, from an assistant, a contractor or a very productive colleague. Reviewing a diff properly takes an hour; the five changes that quietly make a codebase easier to break take a second to point at, and they are the ones that pass review because everything still looks green.
