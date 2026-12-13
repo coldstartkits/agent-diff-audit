@@ -24,10 +24,10 @@ CLEAN, FLAGGED, ERROR = 0, 1, 2
 
 # Added lines that turn a test off without deleting it.
 SKIP_MARKERS = [
-    (re.compile(r"@pytest\.mark\.(skip|skipif|xfail)"), "pytest marker"),
-    (re.compile(r"@unittest\.skip"), "unittest skip"),
+    (re.compile(r"@pytest\.mark\.(skip|xfail)\b"), "pytest marker"),
+    (re.compile(r"@unittest\.skip\b"), "unittest skip"),
     (re.compile(r"pytest\.skip\("), "pytest.skip call"),
-    (re.compile(r"\b(this|it|test|describe)\.(skip|only)\("), "test runner skip/only"),
+    (re.compile(r"\b(this|it|test|describe)\.(skip|only)\b"), "test runner skip/only"),
     (re.compile(r"\b(xit|xdescribe)\("), "test runner xit"),
     (re.compile(r"@Ignore\b"), "JUnit @Ignore"),
     (re.compile(r"t\.Skip\("), "Go t.Skip"),

@@ -40,7 +40,7 @@ Two things it cannot do, stated here rather than buried: it cannot see a weakene
 
 ## What it flags, and why each one matters
 
-- **SKIP** — a test was turned off: `@pytest.mark.skip`, `@pytest.mark.xfail`, `@unittest.skip`, `it.only`, `xit`, `@Ignore`, `t.Skip`. A skipped test is a deleted test that still shows up in the count, and `xfail` hides a regression just as well as a skip.
+- **SKIP** — a test was turned off: `@pytest.mark.skip`, `@pytest.mark.xfail`, `@unittest.skip`, `it.only`, `xit`, `@Ignore`, `t.Skip`. A skipped test is a deleted test that still shows up in the count, and `xfail` hides a regression just as well as a skip. Conditional skips (`skipif`, `skipUnless`) are not flagged: guarding a test on a database or a platform is the normal thing to do, and flagging it made the tool fire on every repository with an optional dependency.
 - **DELETE** — a test was deleted, either a `def test_...` / `it(...)` / `void test...` line or a whole test file. The most honest way to make a suite green, and the easiest to miss in a large diff.
 - **ASSERT-GONE** — a hunk removes assertions and adds none. Tests that run without asserting anything still pass.
 - **SWALLOW** — an error is being hidden: bare `except:`, `except Exception:` followed by `pass`, an empty `catch` block, `rescue nil`. The failure stops being visible and starts being a return value of `None`.

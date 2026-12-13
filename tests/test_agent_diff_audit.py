@@ -59,6 +59,19 @@ class Rules(unittest.TestCase):
         text = diff("spec/a.test.js", added=("it.only('works', () => {",))
         self.assertIn("SKIP", rules(text))
 
+    def test_conditional_skip_is_not_flagged(self):
+        # guarding a test on a missing dependency is not the same as turning it off
+        for line in ("@unittest.skipUnless(shutil.which('git'), 'no git')",
+                     "@unittest.skipIf(sys.platform == 'win32', 'posix only')",
+                     "@pytest.mark.skipif(not HAS_DB, reason='no database')",
+                     "it.skipIf(process.env.CI)('slow', () => {})"):
+            self.assertEqual(rules(diff("tests/test_a.py", added=(line,))), [], line)
+
+    def test_unconditional_skip_is_still_flagged(self):
+        for line in ('@unittest.skip("broken")', '@pytest.mark.skip(reason="flaky")',
+                     '@pytest.mark.xfail', 'it.skip("slow", () => {})'):
+            self.assertIn("SKIP", rules(diff("tests/test_a.py", added=(line,))), line)
+
     def test_junit_ignore_is_flagged(self):
         text = diff("src/ThingTest.java", added=("@Ignore",))
         self.assertIn("SKIP", rules(text))
