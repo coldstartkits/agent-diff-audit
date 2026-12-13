@@ -36,6 +36,8 @@ Exit codes: `0` nothing flagged, `1` something was flagged, `2` no diff could be
 
 Run `./demo.sh` to watch it on a real repository it builds in a temp directory: three tests, then the change an agent makes to get them green.
 
+Two things it cannot do, stated here rather than buried: it cannot see a weakened assertion that still asserts something, and it matches text, so a skip described in a string or a comment reads as a skip. The rest of the limits are below.
+
 ## What it flags, and why each one matters
 
 - **SKIP** — a test was turned off: `@pytest.mark.skip`, `@pytest.mark.xfail`, `@unittest.skip`, `it.only`, `xit`, `@Ignore`, `t.Skip`. A skipped test is a deleted test that still shows up in the count, and `xfail` hides a regression just as well as a skip.
