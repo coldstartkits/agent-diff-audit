@@ -49,11 +49,13 @@ Run `./demo.sh` to watch it on a real repository it builds in a temp directory: 
 - **Coverage is pattern matching on five ecosystems** (Python, JavaScript and TypeScript, Java, Go, Ruby, shell). Idioms outside those lists are invisible to it.
 - **It only reads the diff.** Not the resulting files, not the test run, not the CI logs. A test that passes because the code now returns the wrong thing quietly is outside its reach.
 
-## Calibrated to stay quiet
+## Calibrated to stay quiet, and noisy about its own source
 
-A checker that fires on everything gets ignored, so the rules are deliberately narrow. Run over this repository's own history it finds nothing. Run over the other six repositories on this account it flags three lines: two deliberate `|| true` lines in demo scripts and one real `except ...: pass` in a scanner. That rate is the point: when it says something, you look.
+A checker that fires on everything gets ignored, so the rules are deliberately narrow. Run over the other six repositories on this account it flags three lines: two deliberate `|| true` lines in demo scripts and one real `except ...: pass` in a scanner. That rate is the point.
 
-Two rules were removed during development for noise, and the reasons are worth knowing if you extend it: flagging every `.gitignore` addition fired on ordinary housekeeping in every repository tested, and treating `except ...: continue` as swallowed errors fired on the normal pattern for skipping an unreadable file in a loop.
+Run it over this repository and it flags twenty-one lines, every one of them a rule definition in its own source, a test fixture, or a line of this README. It matches text, so text that describes a skip reads as a skip. That is the honest limit of pattern matching: the useful measurement is other people's repositories, not this one.
+
+Two rules were removed during development for noise, and the reasons are worth knowing if you extend it: flagging every `.gitignore` addition fired on ordinary housekeeping in every repository tested, and treating `except ...: continue` as a swallowed error fired on the normal pattern for skipping an unreadable file in a loop.
 
 ## Free, and no product behind it
 
