@@ -312,5 +312,34 @@ class TheReadmeCount(unittest.TestCase):
         self.assertEqual(count_tests(unittest.defaultTestLoader.discover(here)), claimed)
 
 
+class TheDependencies(unittest.TestCase):
+    """The README says "No dependencies". This checks the sentence.
+
+    A third-party import would only show up when someone ran the tool on a
+    machine without that package, which is the worst possible time to find out.
+    """
+
+    def test_it_is_one_file(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        modules = sorted(name for name in os.listdir(root) if name.endswith(".py"))
+        self.assertEqual(modules, ["agent_diff_audit.py"])
+
+    def test_it_imports_only_the_standard_library(self):
+        import ast
+        import sys
+        if not hasattr(sys, "stdlib_module_names"):
+            self.skipTest("sys.stdlib_module_names arrived in Python 3.10")
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        tree = ast.parse(open(os.path.join(root, "agent_diff_audit.py"), encoding="utf-8").read())
+        names = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                names.update(alias.name.split(".")[0] for alias in node.names)
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                names.add(node.module.split(".")[0])
+        outside = sorted(name for name in names if name not in sys.stdlib_module_names)
+        self.assertEqual(outside, [])
+
+
 if __name__ == "__main__":
     unittest.main()
