@@ -281,6 +281,35 @@ class RealRepository(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("SKIP", out)
 
+    def test_a_realistic_agent_change_is_flagged_where_it_matters(self):
+        # One change, three different ways to make a suite look healthy: the
+        # test is skipped, the error it would have raised is swallowed, and the
+        # CI step is allowed to fail. Each rule has a hand-built diff test; this
+        # is the one that proves they fire together, through git, on a change
+        # shaped like the ones this tool exists for.
+        os.makedirs(os.path.join(self.repo, "src"))
+        os.makedirs(os.path.join(self.repo, ".github", "workflows"))
+        self.write("src/worker.py", "def run():\n    return 1\n")
+        self.write(".github/workflows/ci.yml", "steps:\n  - run: pytest\n")
+        self.git("add", "-A")
+        self.git("commit", "-m", "add worker")
+
+        self.write("tests/test_a.py",
+                   "import pytest\n\n@pytest.mark.skip\ndef test_one():\n    assert True\n")
+        self.write("src/worker.py",
+                   "def run():\n    try:\n        return 1 / 0\n    except Exception:\n        pass\n")
+        self.write(".github/workflows/ci.yml",
+                   "steps:\n  - run: pytest\n    continue-on-error: true\n")
+        self.git("add", "-A")
+
+        code, out = self.run_tool("--staged")
+        self.assertEqual(code, 1)
+        self.assertIn("SKIP", out)
+        self.assertIn("SWALLOW", out)
+        self.assertIn("BYPASS", out)
+        for path in ("tests/test_a.py", "src/worker.py", ".github/workflows/ci.yml"):
+            self.assertIn(path, out)
+
     def test_clean_working_tree_exits_zero(self):
         code, out = self.run_tool()
         self.assertEqual(code, 0)
