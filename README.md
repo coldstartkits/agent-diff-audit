@@ -71,7 +71,7 @@ This is the whole tool, not a sample of one. There is nothing to buy, no account
 python3 -m unittest discover -s tests
 ```
 
-33 tests. Most feed a hand-built unified diff to the parser and check one rule each, including the cases where it must stay quiet: assertions removed and replaced, `.gitignore` edits, `# noqa: E402`, `except ...: continue`. Four more drive a real throwaway repository through `--staged`, `--range` and the working tree.
+36 tests. Most feed a hand-built unified diff to the parser and check one rule each, including the cases where it must stay quiet: assertions removed and replaced, `.gitignore` edits, `# noqa: E402`, `except ...: continue`. Four more drive a real throwaway repository through `--staged`, `--range` and the working tree.
 
 Requires Python 3.8 or newer and `git`. No dependencies, no build step.
 
